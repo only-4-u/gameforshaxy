@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Rabbit Adventure Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a1a;
+      color: white;
+      overflow: hidden;
+    }
+
+    /* Start Menu Styles */
+    #startMenu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #startMenu h1 {
+      font-size: 4rem;
+      color: #ffcc00;
+      text-shadow: 0 0 15px #ff0080, 0 0 25px #ff0080;
+      margin-bottom: 30px;
+      animation: glow 2s infinite alternate;
+    }
+
+    #startMenu h2 {
+      font-size: 2.5rem;
+      color: #00ffcc;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00ffcc;
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 30px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .menu-btn {
+      padding: 18px 30px;
+      font-size: 1.4rem;
+      background: linear-gradient(45deg, #ff0080, #ff8c00);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+      letter-spacing: 1px;
+      width: 100%;
+    }
+
+    .menu-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #ff0080;
+    }
+
+    .menu-btn:nth-child(2) {
+      background: linear-gradient(45deg, #00b09b, #96c93d);
+    }
+
+    .menu-btn:nth-child(2):hover {
+      box-shadow: 0 0 25px #96c93d;
+    }
+
+    .menu-btn:nth-child(3) {
+      background: linear-gradient(45deg, #4a00e0, #8e2de2);
+    }
+
+    .menu-btn:nth-child(3):hover {
+      box-shadow: 0 0 25px #8e2de2;
+    }
+
+    .menu-btn:nth-child(4) {
+      background: linear-gradient(45deg, #ff416c, #ff4b2b);
+    }
+
+    .menu-btn:nth-child(4):hover {
+      box-shadow: 0 0 25px #ff416c;
+    }
+
+    /* Instructions Page */
+    #instructionsPage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0f0c29, #302b63);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2001;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .instructions-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 800px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .instructions-container h2 {
+      font-size: 3rem;
+      color: #ffcc00;
+      text-align: center;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px #ff0080;
+    }
+
+    .instructions-list {
+      font-size: 1.3rem;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+
+    .instructions-list li {
+      margin-bottom: 15px;
+      padding-left: 10px;
+    }
+
+    .instructions-list strong {
+      color: #00ffcc;
+    }
+
+    .back-to-menu {
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      background: linear-gradient(45deg, #ff0080, #ff8c00);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+
+    .back-to-menu:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #ff0080;
+    }
+
+    /* Game Container */
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      display: none;
+    }
+
+    #gameCanvas {
+      background: #2a2a2a;
+      border: 3px solid #444;
+      max-width: 95vw;
+      max-height: 95vh;
+      cursor: pointer;
+      order: 2;
+    }
+
+    #uiContainer {
+      position: relative;
+      top: auto;
+      left: auto;
+      margin-bottom: 10px;
+      background: rgba(0,0,0,0.7);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      order: 1;
+    }
+
+    #levelCounter, #scoreCounter, #livesCounter {
+      font-size: 18px;
+      margin: 5px 0;
+      color: white;
+    }
+
+    .heart {
+      color: #ff6b6b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Game Over Screens */
+    #gameOverScreen, #levelCompleteScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    #gameOverScreen h1, #levelCompleteScreen h1 {
+      font-size: 48px;
+      color: #e74c3c;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    #gameOverScreen p, #levelCompleteScreen p {
+      font-size: 24px;
+      margin-bottom: 30px;
+      color: white;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      font-size: 16px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s;
+    }
+
+    .btn:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+    }
+
+    /* Animations */
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff0080, 0 0 20px #ff0080; }
+      to { text-shadow: 0 0 20px #ff0080, 0 0 30px #ff0080, 0 0 40px #ff0080; }
+    }
+
+    /* Box container for all devices - laptop style */
+    @media (max-width: 768px) {
+      body {
+        overflow: auto;
+        background: #1a1a1a;
+        padding: 5px;
+      }
+      
+      #gameCanvas {
+        width: 95vw !important;
+        height: 65vh !important;
+        max-width: 100%;
+        max-height: 100%;
+        border: 3px solid #444;
+        background: #2a2a2a;
+        order: 2;
+        touch-action: none;
+      }
+      
+      #gameContainer {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #1a1a1a;
+      }
+      
+      #uiContainer {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 95%;
+        margin-bottom: 10px;
+        padding: 12px;
+        background: rgba(0,0,0,0.85);
+        border-radius: 12px;
+        z-index: 100;
+        text-align: center;
+        order: 1;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      
+      #levelCounter, #scoreCounter, #livesCounter {
+        font-size: 18px;
+        margin: 4px 8px;
+        color: white;
+        font-weight: bold;
+      }
+      
+      /* Menu responsive but readable */
+      #startMenu {
+        padding: 15px;
+      }
+      
+      #startMenu h1 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+      }
+      
+      #startMenu h2 {
+        font-size: 1.8rem;
+      }
+      
+      .menu-buttons {
+        gap: 15px;
+        max-width: 90%;
+      }
+      
+      .menu-btn {
+        padding: 16px 25px;
+        font-size: 1.3rem;
+        touch-action: manipulation;
+      }
+      
+      .instructions-container {
+        padding: 25px;
+        max-width: 92%;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+      
+      .instructions-container h2 {
+        font-size: 2rem;
+      }
+      
+      .instructions-list {
+        font-size: 1.15rem;
+        line-height: 1.7;
+      }
+      
+      #gameOverScreen h1, #levelCompleteScreen h1 {
+        font-size: 40px;
+        padding: 0 20px;
+      }
+      
+      #gameOverScreen p, #levelCompleteScreen p {
+        font-size: 22px;
+        padding: 0 20px;
+      }
+      
+      .btn {
+        padding: 14px 28px;
+        font-size: 16px;
+        margin: 10px;
+        touch-action: manipulation;
+      }
+      
+      .back-to-menu {
+        padding: 16px 35px;
+        font-size: 1.15rem;
+        touch-action: manipulation;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 3px;
+      }
+      
+      #gameCanvas {
+        width: 98vw !important;
+        height: 60vh !important;
+        border: 2px solid #444;
+      }
+      
+      #gameContainer {
+        padding: 5px;
+        min-height: 100vh;
+      }
+      
+      #uiContainer {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 98%;
+        margin-bottom: 8px;
+        padding: 10px;
+        background: rgba(0,0,0,0.85);
+        border-radius: 10px;
+        text-align: center;
+        order: 1;
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      #levelCounter, #scoreCounter, #livesCounter {
+        font-size: 16px;
+        margin: 3px 5px;
+      }
+      
+      #startMenu {
+        padding: 10px;
+      }
+      
+      #startMenu h1 {
+        font-size: 2rem;
+        margin-bottom: 15px;
+      }
+      
+      #startMenu h2 {
+        font-size: 1.5rem;
+      }
+      
+      .menu-buttons {
+        gap: 12px;
+        max-width: 95%;
+      }
+      
+      .menu-btn {
+        padding: 14px 22px;
+        font-size: 1.15rem;
+      }
+      
+      .instructions-container {
+        padding: 18px;
+        max-width: 95%;
+      }
+      
+      .instructions-container h2 {
+        font-size: 1.7rem;
+      }
+      
+      .instructions-list {
+        font-size: 1rem;
+      }
+      
+      #gameOverScreen h1, #levelCompleteScreen h1 {
+        font-size: 32px;
+      }
+      
+      #gameOverScreen p, #levelCompleteScreen p {
+        font-size: 18px;
+      }
+      
+      .btn {
+        padding: 12px 24px;
+        font-size: 15px;
+      }
+      
+      .back-to-menu {
+        padding: 14px 30px;
+        font-size: 1.05rem;
+      }
+    }
+
+    /* Prevent zoom on mobile */
+    @media (max-width: 768px) {
+      input, select, textarea, button {
+        font-size: 16px !important;
+      }
+      
+      * {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Start Menu -->
+  <div id="startMenu">
+    <h1>🎮 Rabbit Adventure Game 🎮</h1>
+    
+    <div class="menu-buttons">
+      <button class="menu-btn" id="startGameBtn">🚀 START GAME</button>
+      <button class="menu-btn" id="instructionsBtn">📖 INSTRUCTIONS</button>
+      <button class="menu-btn" id="aboutBtn">ℹ️ ABOUT GAME</button>
+      <button class="menu-btn" id="exitBtn">❌ EXIT</button>
+    </div>
+  </div>
+
+  <!-- Instructions Page -->
+  <div id="instructionsPage">
+    <div class="instructions-container">
+      <h2>🎮 Game Instructions 🎮</h2>
+      
+      <div class="instructions-list">
+        <ol>
+          <li><strong>Objective:</strong> Help the red dot reach the rabbit while avoiding obstacles.</li>
+          <li><strong>How to Play:</strong>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+              <li>Click on the red dot to activate it</li>
+              <li>Green circles will appear showing possible moves</li>
+              <li>Click on any green circle to move the red dot there</li>
+              <li>You can also click anywhere else to move directly</li>
+            </ul>
+          </li>
+          <li><strong>Obstacles:</strong> Avoid hitting brown obstacles. If you hit an obstacle:
+            <ul style="margin-left: 20px; margin-top: 10px;">
+              <li>You lose 1 life</li>
+              <li>You lose 20 points</li>
+              <li>The obstacle becomes blurry</li>
+            </ul>
+          </li>
+          <li><strong>Scoring:</strong>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+              <li>+10 points for each successful move</li>
+              <li>-20 points for hitting an obstacle</li>
+              <li>Bonus points for completing levels quickly</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      
+      <button class="back-to-menu" id="backToMenuBtn">⬅ Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- Main Game -->
+  <div id="gameContainer">
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <div id="uiContainer">
+      <div id="levelCounter">Level: 1</div>
+      <div id="scoreCounter">Score: 0</div>
+      <div id="livesCounter">Lives: <span class="heart">❤️❤️❤️</span></div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameOverScreen" class="hidden">
+      <h1>Game Over</h1>
+      <p>Your Score: <span id="finalScore">0</span></p>
+      <button class="btn" id="restartButton">Play Again</button>
+      <button class="btn" id="mainMenuButton">Main Menu</button>
+      <button class="btn" onclick="alert('🎉 Thanks for playing! 🎉')">Celebration</button>
+    </div>
+    
+    <!-- Level Complete Screen -->
+    <div id="levelCompleteScreen" class="hidden">
+      <h1>Level Complete!</h1>
+      <p>Moving to next level...</p>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // START MENU CODE
+    // ============================================
+    const startMenu = document.getElementById('startMenu');
+    const instructionsPage = document.getElementById('instructionsPage');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const instructionsBtn = document.getElementById('instructionsBtn');
+    const aboutBtn = document.getElementById('aboutBtn');
+    const exitBtn = document.getElementById('exitBtn');
+    const backToMenuBtn = document.getElementById('backToMenuBtn');
+    const mainMenuButton = document.getElementById('mainMenuButton');
+
+    // Start menu event listeners
+    startGameBtn.addEventListener('click', () => {
+      startMenu.style.display = 'none';
+      gameContainer.style.display = 'flex';
+      initGame();
+    });
+
+    instructionsBtn.addEventListener('click', () => {
+      startMenu.style.display = 'none';
+      instructionsPage.style.display = 'flex';
+    });
+
+    aboutBtn.addEventListener('click', () => {
+      alert("This game has been created only for trial purpose");
+    });
+
+    exitBtn.addEventListener('click', () => {
+      if (confirm("Are you sure you want to exit the game?")) {
+        window.close();
+      }
+    });
+
+    backToMenuBtn.addEventListener('click', () => {
+      instructionsPage.style.display = 'none';
+      startMenu.style.display = 'flex';
+    });
+
+    // ============================================
+    // GAME CODE (Code 1 - Rabbit Adventure)
+    // ============================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameContainer = document.getElementById('gameContainer');
+    const levelCounter = document.getElementById('levelCounter');
+    const scoreCounter = document.getElementById('scoreCounter');
+    const livesCounter = document.querySelector('.heart');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+    const finalScore = document.getElementById('finalScore');
+    const restartButton = document.getElementById('restartButton');
+
+    // Game Variables
+    let rabbit = { x: 700, y: 500, size: 30 };
+    let redDot = { x: 100, y: 100, size: 20, active: false };
+    let obstacles = [];
+    let currentLevel = 1;
+    let score = 0;
+    let lives = 3;
+    let gameActive = true;
+    let possibleMoves = [];
+    let isMoving = false;
+    let hasHitObstacleThisMove = false;
+
+    // Mobile detection
+    function isMobileDevice() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+             window.innerWidth <= 768;
+    }
+
+    // Initialize Game
+    function initGame() {
+      gameActive = true;
+      lives = 3;
+      score = 0;
+      currentLevel = 1;
+      redDot.x = 100;
+      redDot.y = 100;
+      rabbit.x = 700;
+      rabbit.y = 500;
+      obstacles = [];
+      
+      // Resize canvas for mobile
+      resizeCanvas();
+      
+      generateObstacles();
+      updateDisplays();
+      drawGame();
+      
+      // Hide all screens
+      gameOverScreen.classList.add('hidden');
+      levelCompleteScreen.classList.add('hidden');
+      gameContainer.style.display = 'flex';
+    }
+
+    // Resize canvas - box container style
+    function resizeCanvas() {
+      if (window.innerWidth <= 768) {
+        // Mobile: box container (not full screen)
+        const containerWidth = Math.min(window.innerWidth * 0.9, 800);
+        const containerHeight = Math.min(window.innerHeight * 0.6, 600);
+        
+        canvas.width = containerWidth;
+        canvas.height = containerHeight;
+        
+        // Scale game elements to fit container
+        const scaleX = canvas.width / 800;
+        const scaleY = canvas.height / 600;
+        
+        if (currentLevel === 1) {
+          redDot.x = 100 * scaleX;
+          redDot.y = 100 * scaleY;
+          rabbit.x = 700 * scaleX;
+          rabbit.y = 500 * scaleY;
+        }
+        
+        // Proportional sizes
+        redDot.size = 20 * Math.min(scaleX, scaleY);
+        rabbit.size = 30 * Math.min(scaleX, scaleY);
+      } else {
+        // Desktop: standard size
+        canvas.width = 800;
+        canvas.height = 600;
+        
+        if (currentLevel === 1) {
+          redDot.x = 100;
+          redDot.y = 100;
+          rabbit.x = 700;
+          rabbit.y = 500;
+        }
+        
+        redDot.size = 20;
+        rabbit.size = 30;
+      }
+    }
+
+    // Generate obstacles - proportional to container
+    function generateObstacles() {
+      obstacles = [];
+      const obstacleCount = 3 + currentLevel * 2;
+      
+      // Scale based on canvas size
+      const scaleX = canvas.width / 800;
+      const scaleY = canvas.height / 600;
+      const scale = Math.min(scaleX, scaleY);
+      
+      // Obstacle size proportional to game elements
+      const baseObstacleSize = Math.max(25, 30 * scale);
+      const sizeVariation = Math.max(15, 20 * scale);
+      
+      for (let i = 0; i < obstacleCount; i++) {
+        let validPosition = false;
+        let newObstacle;
+        let attempts = 0;
+        
+        while (!validPosition && attempts < 50) {
+          newObstacle = {
+            x: Math.random() * (canvas.width - 80 * scale) + 40 * scale,
+            y: Math.random() * (canvas.height - 80 * scale) + 40 * scale,
+            width: baseObstacleSize + Math.random() * sizeVariation,
+            height: baseObstacleSize + Math.random() * sizeVariation,
+            blur: false
+          };
+          
+          const distToRabbit = Math.sqrt(
+            Math.pow(newObstacle.x - rabbit.x, 2) + Math.pow(newObstacle.y - rabbit.y, 2)
+          );
+          const distToRedDot = Math.sqrt(
+            Math.pow(newObstacle.x - redDot.x, 2) + Math.pow(newObstacle.y - redDot.y, 2)
+          );
+          
+          // Ensure obstacles don't overlap with each other
+          let overlapsExisting = false;
+          for (let existingObstacle of obstacles) {
+            const distToExisting = Math.sqrt(
+              Math.pow(newObstacle.x - existingObstacle.x, 2) + 
+              Math.pow(newObstacle.y - existingObstacle.y, 2)
+            );
+            if (distToExisting < 50 * scale) {
+              overlapsExisting = true;
+              break;
+            }
+          }
+          
+          const minDistance = Math.max(60, 80 * scale);
+          if (distToRabbit > minDistance && distToRedDot > minDistance && !overlapsExisting) {
+            validPosition = true;
+          }
+          attempts++;
+        }
+        
+        if (validPosition) {
+          obstacles.push(newObstacle);
+        }
+      }
+    }
+
+    // Update UI displays
+    function updateDisplays() {
+      levelCounter.textContent = `Level: ${currentLevel}`;
+      scoreCounter.textContent = `Score: ${score}`;
+      livesCounter.innerHTML = '❤️'.repeat(lives);
+    }
+
+    // Draw game
+    function drawGame() {
+      if (!gameActive) return;
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw obstacles
+      obstacles.forEach(obstacle => {
+        ctx.save();
+        if (obstacle.blur) {
+          ctx.filter = 'blur(8px)';
+        }
+        ctx.fillStyle = '#8B4513';
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+        
+        ctx.strokeStyle = '#5D4037';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+        ctx.restore();
+      });
+      
+      // Draw possible moves with red dot size
+      if (redDot.active && !isMoving) {
+        possibleMoves.forEach(move => {
+          ctx.beginPath();
+          ctx.arc(move.x, move.y, redDot.size, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 255, 0, 0.6)';
+          ctx.fill();
+          ctx.strokeStyle = '#00ff00';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        });
+      }
+      
+      // Draw rabbit
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(rabbit.x, rabbit.y, rabbit.size, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = '#FF69B4';
+      ctx.beginPath();
+      ctx.arc(rabbit.x - 10, rabbit.y - 8, 6, 0, Math.PI * 2);
+      ctx.arc(rabbit.x + 10, rabbit.y - 8, 6, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = '#000000';
+      ctx.beginPath();
+      ctx.arc(rabbit.x - 10, rabbit.y - 8, 3, 0, Math.PI * 2);
+      ctx.arc(rabbit.x + 10, rabbit.y - 8, 3, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = '#FF69B4';
+      ctx.beginPath();
+      ctx.arc(rabbit.x, rabbit.y + 5, 5, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(rabbit.x - 12, rabbit.y - 35, 8, 18, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(rabbit.x + 12, rabbit.y - 35, 8, 18, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Draw red dot with pulsing effect when not active
+      ctx.beginPath();
+      ctx.arc(redDot.x, redDot.y, redDot.size, 0, Math.PI * 2);
+      ctx.fillStyle = redDot.active ? '#FF4444' : '#FF0000';
+      ctx.fill();
+      ctx.strokeStyle = '#CC0000';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      
+      // Add pulsing ring for mobile users when dot is not active (but keep same size)
+      if (!redDot.active && !isMoving && window.innerWidth <= 768) {
+        const time = Date.now() * 0.005;
+        const pulseRadius = redDot.size + 10 + Math.sin(time) * 5;
+        ctx.beginPath();
+        ctx.arc(redDot.x, redDot.y, pulseRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 0, 0, ${0.3 + Math.sin(time) * 0.2})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      
+      // Continue animation loop for mobile pulsing effect (but no size changes)
+      if (window.innerWidth <= 768 && !redDot.active && !isMoving) {
+        requestAnimationFrame(drawGame);
+      }
+    }
+
+    // Calculate possible moves
+    function calculatePossibleMoves() {
+      possibleMoves = [];
+      
+      for (let i = 0; i < 3; i++) {
+        let validMove = false;
+        let attempts = 0;
+        
+        while (!validMove && attempts < 20) {
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 80 + Math.random() * 120;
+          
+          const newX = redDot.x + Math.cos(angle) * distance;
+          const newY = redDot.y + Math.sin(angle) * distance;
+          
+          if (newX > 40 && newX < canvas.width - 40 && 
+              newY > 40 && newY < canvas.height - 40) {
+            
+            let tooClose = false;
+            for (let move of possibleMoves) {
+              const dist = Math.sqrt(Math.pow(move.x - newX, 2) + Math.pow(move.y - newY, 2));
+              if (dist < 60) {
+                tooClose = true;
+                break;
+              }
+            }
+            
+            if (!tooClose) {
+              let obstacleTooClose = false;
+              for (let obstacle of obstacles) {
+                if (isPointInRect(newX, newY, obstacle)) {
+                  obstacleTooClose = true;
+                  break;
+                }
+              }
+              
+              if (!obstacleTooClose) {
+                possibleMoves.push({ x: newX, y: newY });
+                validMove = true;
+              }
+            }
+          }
+          attempts++;
+        }
+      }
+    }
+
+    // Check point in rectangle
+    function isPointInRect(x, y, rect) {
+      return x > rect.x && x < rect.x + rect.width && 
+             y > rect.y && y < rect.y + rect.height;
+    }
+
+    // Check if red dot path hits obstacle
+    function checkPathHitsObstacle(startX, startY, endX, endY) {
+      for (let obstacle of obstacles) {
+        if (lineIntersectsRect(startX, startY, endX, endY, obstacle)) {
+          return obstacle;
+        }
+      }
+      return null;
+    }
+
+    // Line-rectangle intersection
+    function lineIntersectsRect(x1, y1, x2, y2, rect) {
+      if (isPointInRect(x1, y1, rect) || isPointInRect(x2, y2, rect)) {
+        return true;
+      }
+      
+      const edges = [
+        [rect.x, rect.y, rect.x + rect.width, rect.y],
+        [rect.x + rect.width, rect.y, rect.x + rect.width, rect.y + rect.height],
+        [rect.x, rect.y + rect.height, rect.x + rect.width, rect.y + rect.height],
+        [rect.x, rect.y, rect.x, rect.y + rect.height]
+      ];
+      
+      for (let edge of edges) {
+        if (linesIntersect(x1, y1, x2, y2, edge[0], edge[1], edge[2], edge[3])) {
+          return true;
+        }
+      }
+      
+      return false;
+    }
+
+    // Check if two lines intersect
+    function linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
+      const denominator = ((x2 - x1) * (y4 - y3)) - ((y2 - y1) * (x4 - x3));
+      if (denominator === 0) return false;
+      
+      const ua = (((x4 - x3) * (y1 - y3)) - ((y4 - y3) * (x1 - x3))) / denominator;
+      const ub = (((x2 - x1) * (y1 - y3)) - ((y2 - y1) * (x1 - x3))) / denominator;
+      
+      return (ua >= 0 && ua <= 1 && ub >= 0 && ub <= 1);
+    }
+
+    // Move red dot
+    function moveRedDot(targetX, targetY) {
+      if (isMoving) return;
+      
+      isMoving = true;
+      redDot.active = false;
+      hasHitObstacleThisMove = false;
+      
+      // Check if the red dot will hit an obstacle during movement
+      const hitObstacle = checkPathHitsObstacle(redDot.x, redDot.y, targetX, targetY);
+      if (hitObstacle) {
+        hasHitObstacleThisMove = true;
+        hitObstacle.blur = true;
+        lives--;
+        score = Math.max(0, score - 20);
+        
+        if (lives <= 0) {
+          gameOver();
+          isMoving = false;
+          return;
+        }
+        updateDisplays();
+      }
+      
+      const startX = redDot.x;
+      const startY = redDot.y;
+      const duration = 500;
+      const startTime = Date.now();
+      
+      function animateMove() {
+        const currentTime = Date.now();
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        
+        redDot.x = startX + (targetX - startX) * easeProgress;
+        redDot.y = startY + (targetY - startY) * easeProgress;
+        
+        // Check if red dot hits obstacle during animation
+        if (!hasHitObstacleThisMove) {
+          for (let obstacle of obstacles) {
+            if (!obstacle.blur) {
+              const distanceToObstacle = Math.sqrt(
+                Math.pow(redDot.x - (obstacle.x + obstacle.width/2), 2) + 
+                Math.pow(redDot.y - (obstacle.y + obstacle.height/2), 2)
+              );
+              
+              if (distanceToObstacle < redDot.size + Math.min(obstacle.width, obstacle.height)/2) {
+                hasHitObstacleThisMove = true;
+                obstacle.blur = true;
+                lives--;
+                score = Math.max(0, score - 20);
+                
+                if (lives <= 0) {
+                  gameOver();
+                  isMoving = false;
+                  return;
+                }
+                updateDisplays();
+                break;
+              }
+            }
+          }
+        }
+        
+        drawGame();
+        
+        if (progress < 1) {
+          requestAnimationFrame(animateMove);
+        } else {
+          isMoving = false;
+          moveComplete(targetX, targetY);
+        }
+      }
+      
+      animateMove();
+    }
+
+    function moveComplete(targetX, targetY) {
+      if (!hasHitObstacleThisMove) {
+        score += 10;
+      }
+      
+      const distanceToRabbit = Math.sqrt(
+        Math.pow(redDot.x - rabbit.x, 2) + Math.pow(redDot.y - rabbit.y, 2)
+      );
+      
+      if (distanceToRabbit < rabbit.size + redDot.size) {
+        levelComplete();
+        return;
+      }
+      
+      obstacles.forEach(obstacle => {
+        if (!obstacle.blur) {
+          let validPosition = false;
+          while (!validPosition) {
+            obstacle.x = Math.random() * (canvas.width - 60) + 30;
+            obstacle.y = Math.random() * (canvas.height - 60) + 30;
+            
+            const distToRedDot = Math.sqrt(
+              Math.pow(obstacle.x - redDot.x, 2) + Math.pow(obstacle.y - redDot.y, 2)
+            );
+            
+            if (distToRedDot > 80) {
+              validPosition = true;
+            }
+          }
+        }
+      });
+      
+      updateDisplays();
+      drawGame();
+    }
+
+    // Level complete with simple navigation
+    function levelComplete() {
+      levelCompleteScreen.classList.remove('hidden');
+      
+      setTimeout(() => {
+        levelCompleteScreen.classList.add('hidden');
+        currentLevel++;
+        
+        if (currentLevel > 3) {
+          // Navigate to ai_studio_code.html after completing 3 levels
+          try {
+            window.location.href = 'ai_studio_code.html';
+          } catch (error) {
+            // Backup method
+            window.location = 'ai_studio_code.html';
+          }
+        } else {
+          redDot.x = 100;
+          redDot.y = 100;
+          rabbit.x = Math.random() * (canvas.width - 100) + 50;
+          rabbit.y = Math.random() * (canvas.height - 100) + 50;
+          generateObstacles();
+          updateDisplays();
+          drawGame();
+        }
+      }, 1500);
+    }
+
+    // Game over
+    function gameOver() {
+      gameActive = false;
+      finalScore.textContent = score;
+      gameOverScreen.classList.remove('hidden');
+    }
+
+    // Get touch/mouse coordinates
+    function getEventCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      
+      let clientX, clientY;
+      
+      if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      } else if (e.changedTouches && e.changedTouches.length > 0) {
+        clientX = e.changedTouches[0].clientX;
+        clientY = e.changedTouches[0].clientY;
+      } else {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      }
+      
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    // Handle game interaction - green dots same size as red dot
+    function handleGameInteraction(e) {
+      e.preventDefault();
+      
+      if (!gameActive || isMoving) return;
+      
+      const coords = getEventCoordinates(e);
+      const mouseX = coords.x;
+      const mouseY = coords.y;
+      
+      // Scale touch areas for mobile - increased touch radius for better mobile experience
+      const scale = window.innerWidth <= 768 ? Math.min(canvas.width / 800, canvas.height / 600) : 1;
+      const touchRadius = window.innerWidth <= 768 ? 25 * scale : 15 * scale; // Larger touch area on mobile
+      const moveRadius = redDot.size + (window.innerWidth <= 768 ? 15 : 10); // Larger green dot touch area on mobile
+      
+      const distanceToRedDot = Math.sqrt(
+        Math.pow(mouseX - redDot.x, 2) + Math.pow(mouseY - redDot.y, 2)
+      );
+      
+      if (distanceToRedDot < redDot.size + touchRadius) {
+        // Generate new positions only if not already active or if user wants new positions
+        redDot.active = true;
+        calculatePossibleMoves();
+        drawGame();
+        return;
+      }
+      
+      if (redDot.active) {
+        // Check if clicked on a green dot
+        for (let i = 0; i < possibleMoves.length; i++) {
+          const move = possibleMoves[i];
+          const distanceToMove = Math.sqrt(
+            Math.pow(mouseX - move.x, 2) + Math.pow(mouseY - move.y, 2)
+          );
+          
+          if (distanceToMove < moveRadius) {
+            possibleMoves = [];
+            moveRedDot(move.x, move.y);
+            return;
+          }
+        }
+        
+        // If clicked elsewhere while active, move there
+        possibleMoves = [];
+        moveRedDot(mouseX, mouseY);
+      }
+    }
+
+    // Touch events for mobile - proper sensitivity control
+    let touchStartTime = 0;
+    let lastTouchEnd = 0;
+    let touchProcessed = false;
+    
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      touchStartTime = Date.now();
+      touchProcessed = false;
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      
+      // Prevent multiple touches too close together (reduced from 500ms to 300ms for better responsiveness)
+      if (now - lastTouchEnd < 300) {
+        return;
+      }
+      
+      // Only process if it was a quick tap (not a long press) - increased from 300ms to 400ms
+      if (now - touchStartTime < 400 && !touchProcessed) {
+        touchProcessed = true;
+        lastTouchEnd = now;
+        handleGameInteraction(e);
+      }
+    }, { passive: false });
+
+    // Original click event for desktop
+    canvas.addEventListener('click', (e) => {
+      // Only handle click if not on mobile
+      if (window.innerWidth > 768) {
+        handleGameInteraction(e);
+      }
+    });
+
+    // Prevent scrolling and zooming on the canvas
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+      if (gameActive) {
+        resizeCanvas();
+        drawGame();
+      }
+    });
+
+    // Restart game
+    restartButton.addEventListener('click', initGame);
+
+    // Main menu button
+    mainMenuButton.addEventListener('click', () => {
+      gameContainer.style.display = 'none';
+      startMenu.style.display = 'flex';
+    });
+
+    // Initialize the start menu
+    startMenu.style.display = 'flex';
+  </script>
+</body>
+</html>
